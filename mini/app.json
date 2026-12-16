@@ -1,0 +1,9 @@
+{
+  "pages": ["pages/tree/index"],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#f2dfb6",
+    "disableScroll": true
+  },
+  "style": "v2"
+}

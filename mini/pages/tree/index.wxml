@@ -1,0 +1,104 @@
+<canvas type="webgl" id="tree" bindtouchstart="start" catchtouchmove="move" bindtouchend="end" bindtouchcancel="end"></canvas>
+<block wx:if="{{!seeking}}">
+<view wx:if="{{located == null && !selecting}}" class="title {{theme===2?'night':''}}">愿有一树<text class="seal">祈愿</text></view>
+<view class="side {{located!=null||selecting?'focus':theme===2?'dark':''}}"><button size="default" data-a="orbit" bindtap="act">{{orbiting?"暂停":"环绕"}}</button><button size="default" data-a="theme" bindtap="act">时景</button><button size="default" data-a="home" bindtap="act">全景</button><button size="default" data-a="credit" bindtap="act">说明</button></view>
+<view wx:if="{{located != null && !selecting}}" class="bearings near"><button size="default" class="spot" bindtap="act" data-a="overview">{{place}}　看位置 ›</button></view>
+<view wx:elif="{{!selecting || beside == null}}" class="bearings {{selecting?'':'horizon'}} {{theme===2?'dark':''}}"><button size="default" aria-label="上一个方位" data-a="zone" data-slot="{{(bearing+3)%4}}" bindtap="act">‹</button><button size="default" aria-label="查看四方祝愿" class="compass" data-a="guide" bindtap="act">{{zones[bearing]}} · {{wishes[bearing].title}}</button><button size="default" aria-label="下一个方位" data-a="zone" data-slot="{{(bearing+1)%4}}" bindtap="act">›</button></view>
+<button size="default" wx:if="{{publicCount && !selecting && located == null}}" class="browse" data-a="browse" bindtap="act">公开心愿 · {{publicCount}} ›</button>
+<view class="dock"><view wx:if="{{selecting || located == null || !received || publicBody}}" class="hint {{located != null || selecting ? 'contrast' : ''}} {{theme===2?'night':''}}">{{selecting?'转动树冠，点 ＋ 选枝':located != null?(received?(publicBody?'公开心愿 · 轻点阅读全文':''):'轻点祈福牌 · 翻面'):marked && markedSector===bearing?'轻点金圈 · 回到牌前':'左右转动树冠，双指拉近'}}</view>
+<view class="foot">
+<button size="default" wx:if="{{selecting}}" data-a="close" bindtap="act">取消选位</button>
+<block wx:elif="{{located != null}}"><button size="default" data-a="home" bindtap="act">返回全景</button><button size="default" wx:if="{{received}}" class="primary" data-a="beside" bindtap="act">挂在旁边</button><button size="default" wx:else class="primary" data-a="open" data-slot="{{located}}" bindtap="act">心愿详情</button></block>
+<block wx:else><button size="default" class="primary compose" data-a="compose" bindtap="act">挂心愿</button><button size="default" data-a="list" bindtap="act">我的祈福牌</button></block>
+</view></view>
+</block>
+<block wx:else>
+  <view class="seek {{theme===2?'night':''}}">
+    <view class="seekbar {{located!=null?'reading':''}}">
+      <block wx:if="{{located!=null}}"><button size="default" data-a="returnTree" bindtap="act">‹ 树上</button>{{place}}</block>
+      <block wx:else><text class="total">{{matchCount}} 份</text>寻愿</block>
+      <button size="default" data-a="leaveSeek" bindtap="act">退出</button>
+    </view>
+    <view class="zones" wx:if="{{located==null}}">
+      <button size="default" wx:for="{{[-1,0,1,2,3]}}" wx:key="*this" class="{{filter===item?'active':''}}" data-a="filterZone" data-slot="{{item}}" bindtap="act">{{item===-1?'全部':zones[item]}}</button>
+    </view>
+  </view>
+  <view class="seek-bottom {{theme===2?'night':''}}">
+    <button size="default" wx:if="{{located!=null}}" class="reading-link" data-a="open" data-slot="{{located}}" bindtap="act">{{position}} / {{matchCount}}　阅读全文 ›</button>
+    <view wx:else class="seek-note">{{matchCount?'转动树冠，轻点金光里的牌':'这里还没有公开心愿'}}</view>
+    <view class="turns">
+      <block wx:if="{{matchCount>1}}">
+        <button size="default" data-a="previous" bindtap="act">上一份</button>
+        <button size="default" data-a="randomWish" class="lucky" bindtap="act">随缘看看</button>
+        <button size="default" data-a="next" bindtap="act">下一份</button>
+      </block>
+      <button size="default" wx:elif="{{!publicCount}}" data-a="browse" class="lucky" bindtap="act">刷新心愿</button>
+      <button size="default" wx:elif="{{!matchCount}}" data-a="filterZone" data-slot="{{-1}}" class="lucky" bindtap="act">查看全部</button>
+      <button size="default" wx:elif="{{located!=null}}" data-a="returnTree" bindtap="act">回到树上</button>
+      <button size="default" wx:else data-a="next" class="lucky" bindtap="act">看看这份心愿</button>
+    </view>
+  </view>
+</block>
+<view wx:if="{{panel}}" class="shade"></view>
+<view wx:if="{{panel}}" class="sheet">
+  <view class="head">
+    {{panel==='detail'?'第 '+current.no+' 号':titles[panel]}}
+    <button size="default" wx:if="{{panel!=='confirm' && panel!=='publish'}}" class="dismiss" aria-label="关闭" data-a="close" bindtap="act">×</button>
+  </view>
+  <scroll-view class="inner" scroll-y>
+    <block wx:if="{{panel==='guide'}}">
+      <view class="sub">选一句合心意的祝福，转到那一面。</view>
+      <view class="directions">
+        <button size="default" wx:for="{{[1,0,3,2]}}" wx:key="*this" class="direction {{bearing===item?'chosen':''}}" data-a="zone" data-slot="{{item}}" bindtap="act">
+          <view class="strong">{{zones[item]}} · {{wishes[item].title}}</view>
+          <view class="small">{{wishes[item].line}}</view>
+        </button>
+      </view>
+    </block>
+    <block wx:if="{{panel==='credit'}}">
+      <view class="tip"><view class="strong">看树选枝</view>左右滑动绕树，上下调整视角。双指拉近，轻点「＋」选枝。</view>
+      <view class="tip"><view class="strong">找回与翻牌</view>从「我的祈福牌」回到牌前。轻点翻面，正面是心愿，背面是「如愿」。</view>
+      <view class="tip"><view class="strong">公开与分享</view>私密心愿仅自己可读，公开后所有访客可读。分享位置不会改变可见范围。</view>
+    </block>
+    <block wx:if="{{panel==='write'}}">
+      <view class="paper"><textarea maxlength="-1" value="{{body}}" bindinput="input" cursor-spacing="32" placeholder="愿家人平安，岁岁欢喜" /><view class="count">{{count}} / 100</view></view>
+      <view class="sub">默认仅自己可见，选枝后可设为公开。{{demo?'本机访客演示。':''}}</view>
+    </block>
+    <block wx:if="{{panel==='confirm'}}">
+      <view class="sub">{{place}}</view>
+      <view class="sub">{{blessing}}</view>
+      <view class="wish">{{body}}</view>
+      <button size="default" class="toggle {{publish?'on':''}}" bindtap="act" data-a="toggleDraft" aria-label="{{publish?'公开心愿，已开启':'公开心愿，已关闭'}}">公开心愿<view class="track"></view></button>
+      <view class="sub">{{publish?'所有访客都能读到正文，请勿填写个人信息。':'仅自己可见，分享位置也不会公开正文。'}}</view>
+    </block>
+    <block wx:if="{{panel==='list'}}">
+      <view class="sub" wx:if="{{!mine.length}}">还没有挂牌，写下第一份心愿吧。</view>
+      <button size="default" class="row" wx:for="{{mine}}" wx:key="slot" data-a="locate" data-slot="{{item.slot}}" bindtap="act">
+        <view class="meta">{{item.place}}<text class="state">{{item.public?'公开':'私密'}}</text></view>
+        <view class="excerpt">{{item.body}}</view>
+        <view class="small">第 {{item.no}} 号　·　{{item.date}}</view>
+      </button>
+    </block>
+    <block wx:if="{{panel==='detail'}}">
+      <view class="sub">{{current.place}}　·　{{current.date}}</view>
+      <view class="wish">{{current.body}}</view>
+      <view class="setting">{{current.public?'所有人可见':'仅自己可见'}}<button size="default" class="link" data-a="visibility" bindtap="act">{{current.public?'改为私密':'公开心愿'}}</button></view>
+      <view class="setting">位置分享<button size="default" class="link" data-a="share" bindtap="act">{{current.share?'取消分享':'开启分享'}}</button></view>
+    </block>
+    <block wx:if="{{panel==='publish'}}">
+      <view class="wish">{{current.body}}</view>
+      <view class="sub">所有访客都能读到正文。请勿公开姓名、联系方式等个人信息。改回私密后，已读的内容无法收回。</view>
+    </block>
+    <block wx:if="{{panel==='public'}}"><view class="sub">{{place}}</view><view class="wish">{{publicBody}}</view></block>
+  </scroll-view>
+  <view wx:if="{{notice || panel==='write'}}" class="feedback {{notice==='心愿已公开'||notice==='已设为仅自己可见'?'success':''}}">{{notice}}</view>
+  <view class="buttons {{panel==='write'?'writing':''}}" wx:if="{{panel==='write'||panel==='confirm'||panel==='publish'||panel==='detail'||(panel==='list' && !mine.length)||(panel==='public' && (seeking || publicCount>1))}}">
+    <button size="default" wx:if="{{panel==='list'}}" class="primary" data-a="compose" bindtap="act">写下心愿</button>
+    <button size="default" wx:if="{{panel==='write'}}" class="primary" data-a="choose" bindtap="act">去选树枝</button>
+    <block wx:if="{{panel==='confirm'}}"><button size="default" data-a="cancel" bindtap="act">再选选</button><button size="default" class="primary" data-a="hang" bindtap="act">{{publish?'公开并挂牌':'系上红绳'}}</button></block>
+    <block wx:if="{{panel==='publish'}}"><button size="default" data-a="close" bindtap="act">取消</button><button size="default" class="primary" data-a="visibility" bindtap="act">确认公开</button></block>
+    <button size="default" wx:if="{{panel==='public'}}" class="primary" data-a="{{seeking?'beside':'browse'}}" bindtap="act">{{seeking?'挂在旁边':'去寻愿'}}</button>
+    <block wx:if="{{panel==='detail'}}"><button size="default" class="danger" data-a="remove" bindtap="act">摘下祈福牌</button><button size="default" class="primary" wx:if="{{current.share}}" open-type="share">发给朋友</button></block>
+  </view>
+</view>
+<view class="toast" wx:if="{{notice && !panel}}">{{notice}}</view>

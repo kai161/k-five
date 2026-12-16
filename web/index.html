@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+  /><title>愿有一树</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #ecf5f7;
+      font:
+        16px -apple-system,
+        BlinkMacSystemFont,
+        "PingFang SC",
+        sans-serif;
+    }
+    main {
+      position: relative;
+      margin: auto;
+      width: min(100vw, 65vh);
+      height: 100dvh;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    button {
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:active {
+      opacity: 0.68;
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    button:focus-visible {
+      outline: 2px solid #247879;
+      outline-offset: -3px;
+    }
+    dialog[open] {
+      display: flex;
+      max-width: min(100vw, 65vh);
+      max-height: 86dvh;
+    }
+    dialog::backdrop {
+      background: rgba(13, 41, 49, 0.37);
+    }
+    output:empty,
+    .hint:empty {
+      display: none;
+    }
+    .paper:focus-within {
+      border-color: #38837e;
+    }
+    textarea::placeholder {
+      color: #717c78;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      dialog[open] {
+        animation: reveal 0.2s ease-out;
+      }
+      @keyframes reveal {
+        from {
+          transform: translateY(16px);
+          opacity: 0.6;
+        }
+      }
+    }
+    button {
+      box-sizing: border-box;
+      border: 0;
+      margin: 0;
+      padding: 0;
+      font: inherit;
+      line-height: 1.4;
+      background: transparent;
+      color: inherit;
+      border-radius: 0;
+    }
+    @font-face {
+      font-family: WishInk;
+      src: url("data:font/ttf;base64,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")
+        format("truetype");
+    }
+    .title,
+    .side,
+    .bearings,
+    .hint,
+    .browse,
+    .foot {
+      position: absolute;
+      white-space: nowrap;
+      color: #163e4b;
+    }
+    .title,
+    .bearings,
+    .hint,
+    .browse,
+    .foot {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .title {
+      top: 8%;
+      font:
+        400 42px/1.15 WishInk,
+        "Kaiti SC",
+        serif;
+      letter-spacing: 4px;
+      pointer-events: none;
+    }
+    .seal {
+      display: inline-block;
+      vertical-align: middle;
+      writing-mode: vertical-rl;
+      font: 12px/16px serif;
+      letter-spacing: 1px;
+      color: #fff9e6;
+      background: #ad4131;
+      border: 1px solid #fff3d4;
+      padding: 3px 1px;
+      border-radius: 4px;
+    }
+    .side {
+      top: 8%;
+      left: 4%;
+      right: 4%;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+    }
+    .side button {
+      pointer-events: auto;
+      width: 44px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-size: 11px;
+      padding-bottom: 2px;
+      flex-direction: column;
+      background-position: 50% 4px;
+      background-repeat: no-repeat;
+      background-size: 23px;
+    }
+    .side button:nth-child(even) {
+      position: absolute;
+      top: 54px;
+    }
+    .side button:last-child {
+      right: 0;
+    }
+    .side button:nth-child(2) {
+      left: 0;
+    }
+    .bearings {
+      top: 17%;
+      display: flex;
+      align-items: center;
+    }
+    .bearings button {
+      width: auto;
+      min-width: 44px;
+      line-height: 44px;
+      font-size: 24px;
+    }
+    .bearings .compass {
+      font:
+        500 16px/44px "Songti SC",
+        serif;
+      letter-spacing: 2px;
+      padding: 0 4px;
+    }
+    .bearings .spot {
+      font-size: 14px;
+      background: #fffdf2f5;
+      color: #55442e;
+      padding: 0 14px;
+      border-radius: 12px;
+    }
+    .night,
+    .dark,
+    .night ~ .hint {
+      color: #fffaea;
+      text-shadow: 0 1px 5px #25425a;
+    }
+    .side.dark button {
+      filter: brightness(0) invert(1);
+      text-shadow: none;
+    }
+    .side.focus button {
+      background-color: #fffdf4eb;
+      border-radius: 12px;
+      color: #153c4a;
+    }
+    .foot {
+      bottom: max(5%, env(safe-area-inset-bottom));
+      display: flex;
+      width: 88%;
+      justify-content: center;
+      gap: 12px;
+    }
+    .foot button,
+    .browse {
+      background: #fffdf4f5;
+      box-shadow: 0 4px 16px #234e5d14;
+    }
+    .foot button {
+      height: 54px;
+      width: 46%;
+      border-radius: 14px;
+      border: 1px solid #2749502b;
+      font:
+        600 16px/1.4 "Songti SC",
+        serif;
+      letter-spacing: 1px;
+    }
+    .foot button.primary {
+      width: 54%;
+      border-color: #99382a;
+      box-shadow:
+        inset 0 0 0 3px #ae3e2e,
+        inset 0 0 0 4px #e5ad79,
+        0 4px 12px #84251221;
+    }
+    .foot button:only-child {
+      width: 56%;
+    }
+    .foot button.compose {
+      padding-left: 22px;
+      background-position: calc(50% - 38px) center;
+      background-size: 22px;
+      background-repeat: no-repeat;
+    }
+    .hint {
+      bottom: calc(max(5%, env(safe-area-inset-bottom)) + 76px);
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-shadow:
+        0 0 5px white,
+        0 0 10px white;
+      pointer-events: none;
+    }
+    .hint.contrast {
+      background: #183432cf;
+      color: white;
+      padding: 6px 13px;
+      border-radius: 8px;
+      text-shadow: none;
+    }
+    .browse {
+      bottom: calc(max(5%, env(safe-area-inset-bottom)) + 110px);
+      height: 44px;
+      font-size: 14px;
+      padding: 0 16px;
+      width: auto;
+      border-radius: 14px;
+    }
+    @media (max-height: 710px) {
+      .title {
+        font-size: 32px;
+        top: 5%;
+      }
+      .side {
+        top: 5%;
+      }
+      .side button:nth-child(even) {
+        top: 48px;
+      }
+      .bearings {
+        top: 12%;
+      }
+      .bearings .compass {
+        font-size: 14px;
+      }
+      .foot {
+        bottom: max(3%, env(safe-area-inset-bottom));
+      }
+      .foot button {
+        height: 48px;
+        font-size: 15px;
+      }
+      .hint {
+        bottom: calc(max(3%, env(safe-area-inset-bottom)) + 60px);
+        font-size: 13px;
+      }
+      .browse {
+        bottom: calc(max(3%, env(safe-area-inset-bottom)) + 84px);
+        font-size: 13px;
+      }
+    }
+    @media (max-width: 360px) {
+      .title {
+        font-size: 30px;
+      }
+      .foot button {
+        letter-spacing: 0;
+      }
+      .foot button.compose {
+        background-position: calc(50% - 34px) center;
+      }
+    }
+    .bearings.near {
+      top: 8%;
+    }
+    @media (max-width: 360px) {
+      .bearings .spot {
+        font-size: 13px;
+        padding: 0 8px;
+      }
+      .bearings .compass {
+        letter-spacing: 1px;
+      }
+    }
+    .side button:nth-child(1) {
+      background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTYzZTRiIiBzdHJva2Utd2lkdGg9IjEuNjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMgMTJhOSA1IDAgMSAwIDMtMy43TTIgN2wxIDUgNS0xIE0xNSAxMWEzIDMgMCAxIDEtNiAwIDMgMyAwIDAgMSA2IDAiLz48L3N2Zz4=");
+    }
+    .side button:nth-child(2) {
+      background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTYzZTRiIiBzdHJva2Utd2lkdGg9IjEuNjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMgMTZoMThNNiAyMGgxMk02IDEzYTYgNiAwIDAgMSAxMiAwTTEyIDJ2Mk0yIDExaDFNMjEgMTFoMU00IDVsMS41IDEuNU0yMCA1bC0xLjUgMS41Ii8+PC9zdmc+");
+    }
+    .side button:nth-child(3) {
+      background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTYzZTRiIiBzdHJva2Utd2lkdGg9IjEuNjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMgOFY0aDRNMTcgNGg0djRNMyAxNnY0aDRNMTcgMjBoNHYtNE01IDE2bDUtNyA0IDUgMi0zIDMgNUg1Ii8+PC9zdmc+");
+    }
+    .side button:nth-child(4) {
+      background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTYzZTRiIiBzdHJva2Utd2lkdGg9IjEuNjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDZRNyAzIDIgNXYxNHE1LTIgMTAgMSA1LTMgMTAtMVY1cS01LTItMTAgMXYxNCIvPjwvc3ZnPg==");
+    }
+    .foot button.compose {
+      background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmNmQ3IiBzdHJva2Utd2lkdGg9IjEuNjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDhDNCAyIDE3LTEgMTIgOEw5IDYgNSA5djExaDE0VjlsLTQtMy0zIDJNMTAgMTFoNE05IDE1cTMtMyA2IDBNMTAgMjBsLTEgMk0xNCAyMGwxIDIiLz48L3N2Zz4=");
+    }
+    .toast {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 24%;
+      background: #173f43ed;
+      color: white;
+      white-space: nowrap;
+      padding: 10px 16px;
+      border-radius: 24px;
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .sheet {
+      position: fixed;
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: auto;
+      box-sizing: border-box;
+      border: none;
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-height: 86vh;
+      overflow: hidden;
+      background: #fffdf7;
+      color: #223e40;
+      padding: 0 22px max(24px, env(safe-area-inset-bottom));
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+      flex-direction: column;
+    }
+    .head {
+      position: relative;
+      font:
+        600 22px/32px "Songti SC",
+        serif;
+      padding: 22px 42px 10px 0;
+      flex-shrink: 0;
+      letter-spacing: 1px;
+    }
+    .dismiss {
+      position: absolute;
+      right: -10px;
+      top: 16px;
+      width: 44px;
+      height: 44px;
+      font: 26px/44px sans-serif;
+      color: #527070;
+    }
+    .inner {
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .sub,
+    .row small,
+    .direction small {
+      display: block;
+      color: #586c6a;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .directions {
+      margin-top: 14px;
+    }
+    .direction,
+    .row,
+    .toggle {
+      display: block;
+      width: 100%;
+      text-align: left;
+      line-height: 1.5;
+    }
+    .direction {
+      position: relative;
+      padding: 12px 14px;
+      border-radius: 12px;
+    }
+    .direction strong,
+    .tip strong {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 3px;
+      font-size: 16px;
+    }
+    .chosen {
+      color: #125956;
+      background: #e2f1eb;
+    }
+    .chosen::before {
+      content: "✓";
+      position: absolute;
+      right: 14px;
+      top: 11px;
+      font-size: 17px;
+    }
+    .tip,
+    .row {
+      padding: 14px 0;
+      border-top: 1px solid #dce4de;
+    }
+    .tip {
+      color: #475f5d;
+    }
+    .tip strong {
+      color: #203f42;
+    }
+    .tip:first-child,
+    .row:first-child {
+      border: 0;
+      padding-top: 5px;
+    }
+    .paper {
+      background: repeating-linear-gradient(
+          transparent 0,
+          transparent 31px,
+          #305e542a 31px,
+          #305e542a 32px
+        )
+        0 12px;
+      border: 0;
+      border-bottom: 1px solid #305e5455;
+      border-radius: 0;
+      margin: 4px 0 12px;
+      padding: 12px 0 0;
+      border-radius: 0;
+    }
+    textarea {
+      box-sizing: border-box;
+      padding: 0;
+      width: 100%;
+      display: block;
+      height: 128px;
+      background: transparent;
+      border: 0;
+      resize: none;
+      font:
+        17px/32px "Songti SC",
+        serif;
+      color: #203f42;
+      outline: none;
+    }
+    .count {
+      text-align: right;
+      line-height: 32px;
+      font-size: 12px;
+      color: #617572;
+      font-variant-numeric: tabular-nums;
+    }
+    dialog p {
+      margin: 15px 0;
+      white-space: pre-wrap;
+      font:
+        18px/1.7 "Songti SC",
+        serif;
+      word-break: break-all;
+    }
+    .setting,
+    .toggle,
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .setting,
+    .toggle {
+      border-top: 1px solid #dce4de;
+      min-height: 48px;
+    }
+    .track {
+      display: block;
+      width: 42px;
+      height: 24px;
+      background: #788b88;
+      border-radius: 16px;
+    }
+    .track::before {
+      content: "";
+      display: block;
+      width: 18px;
+      height: 18px;
+      margin: 3px;
+      border-radius: 50%;
+      background: white;
+      transition: transform 0.18s;
+    }
+    .on .track {
+      background: #1c7069;
+    }
+    .on .track::before {
+      transform: translateX(18px);
+    }
+    .meta {
+      font-size: 13px;
+      color: #285e60;
+    }
+    .state {
+      font-size: 12px;
+      border: 1px solid #cedcd6;
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+    .excerpt {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      margin: 5px 0;
+      font:
+        17px/1.6 "Songti SC",
+        serif;
+      word-break: break-all;
+    }
+    .link {
+      color: #106966;
+      font-weight: 500;
+      line-height: 46px;
+      width: auto;
+    }
+    .feedback {
+      font-size: 14px;
+      color: #9b402d;
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+    .buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      flex-shrink: 0;
+    }
+    .buttons button {
+      flex: 1;
+      border-radius: 14px;
+      background: #edf1ed;
+      height: 48px;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .buttons .danger {
+      background: transparent;
+      color: #a04431;
+      font-size: 14px;
+    }
+    .buttons .primary,
+    .foot .primary {
+      background-color: #ae3e2e;
+      color: #fffdf4;
+    }
+    @media (max-height: 710px) {
+      .sheet {
+        padding: 0 18px max(14px, env(safe-area-inset-bottom));
+        max-height: 90vh;
+      }
+      .head {
+        padding-top: 14px;
+        font-size: 20px;
+      }
+      .dismiss {
+        top: 8px;
+      }
+      dialog p {
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 10px 0;
+      }
+      .direction {
+        padding: 9px 10px;
+      }
+      .buttons {
+        margin-top: 10px;
+      }
+      .buttons button {
+        font-size: 15px;
+        height: 44px;
+      }
+    }
+    .head:focus {
+      outline: none;
+    }
+    .dismiss {
+      border-radius: 50%;
+    }
+    .feedback.success {
+      color: #106966;
+    }
+    dialog:has(textarea) .feedback {
+      display: block;
+      min-height: 22px;
+    }
+    dialog:has(textarea) .buttons {
+      margin-top: 6px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .title {
+        animation: arrive 0.48s ease-out;
+      }
+      @keyframes arrive {
+        from {
+          opacity: 0;
+          translate: 0 -6px;
+        }
+      }
+      button {
+        transition:
+          scale 0.16s,
+          opacity 0.16s;
+      }
+      @media (hover: hover) {
+        button:enabled:hover {
+          scale: 1.025;
+        }
+      }
+      button:enabled:active {
+        scale: 0.97;
+      }
+    }
+    @media (max-height: 500px) {
+      .sheet[open] {
+        max-height: 96dvh;
+      }
+      .head {
+        padding-top: 8px;
+        padding-bottom: 6px;
+      }
+      .dismiss {
+        top: 2px;
+      }
+    }
+    .seek {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      top: max(8%, env(safe-area-inset-top));
+      color: #173d47;
+    }
+    .seekbar,
+    .zones,
+    .turns {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .seekbar {
+      font:
+        600 19px/44px "Songti SC",
+        serif;
+      letter-spacing: 1px;
+    }
+    .seekbar button,
+    .seekbar .total {
+      font: 14px/44px sans-serif;
+      width: auto;
+      min-width: 48px;
+      letter-spacing: 0;
+    }
+    .seekbar button:last-child {
+      text-align: right;
+    }
+    .seekbar button:first-child {
+      text-align: left;
+    }
+    .seekbar.reading,
+    .zones,
+    .turns,
+    .reading-link {
+      background: #fffdf5f5;
+      box-shadow: 0 3px 14px #24485616;
+      border-radius: 14px;
+    }
+    .seekbar:not(.reading) {
+      background: rgba(255, 253, 245, 0.89);
+      border-radius: 14px;
+      padding: 0 14px;
+    }
+    .seek.night .seekbar:not(.reading) {
+      background: rgba(22, 55, 72, 0.86);
+    }
+    .seekbar.reading {
+      font: 14px/44px sans-serif;
+      letter-spacing: 0;
+      padding: 0 14px;
+    }
+    .seek.night .seekbar:not(.reading) {
+      color: #fffaea;
+      text-shadow: 0 1px 6px #15384f;
+    }
+    .zones {
+      margin-top: 8px;
+      padding: 0 4px;
+    }
+    .zones button,
+    .turns button {
+      flex: 1;
+      height: 44px;
+      font-size: 14px;
+      border-radius: 11px;
+      color: #294c4e;
+    }
+    .zones button.active {
+      background: #245654;
+      color: #fffcef;
+      box-shadow: inset 0 0 0 4px #fffdf5;
+    }
+    .seek-bottom {
+      position: absolute;
+      bottom: max(4.5%, env(safe-area-inset-bottom));
+      left: 6%;
+      right: 6%;
+      text-align: center;
+      color: #214853;
+    }
+    .seek-note {
+      line-height: 44px;
+      font-size: 14px;
+      text-shadow: 0 1px 6px white;
+    }
+    .seek-bottom.night .seek-note {
+      color: #fffefa;
+      text-shadow: 0 1px 5px #23465c;
+    }
+    .turns button {
+      height: 50px;
+      font-size: 15px;
+    }
+    .turns .lucky {
+      color: #a63726;
+      font-weight: 600;
+      flex: 1.2;
+    }
+    .reading-link {
+      margin: 0 auto 10px;
+      display: block;
+      width: auto;
+      font: 14px/44px sans-serif;
+      padding: 0 15px;
+      color: #214853;
+    }
+    @media (max-height: 710px) {
+      .seek {
+        top: 4%;
+      }
+      .zones {
+        margin-top: 2px;
+      }
+      .seek-bottom {
+        bottom: max(2%, env(safe-area-inset-bottom));
+      }
+      .turns button {
+        height: 44px;
+      }
+      .reading-link {
+        margin-bottom: 4px;
+      }
+    }
+  </style>
+  <main>
+    <canvas></canvas>
+    <header class="title">愿有一树<small class="seal">祈愿</small></header>
+    <aside class="side">
+      <button data-a="orbit">环绕</button><button data-a="theme">时景</button
+      ><button data-a="home">全景</button
+      ><button data-a="credit" aria-label="使用说明">说明</button>
+    </aside>
+    <div class="bearings"></div>
+    <button hidden class="browse" data-a="browse"></button>
+    <div class="hint"></div>
+    <div id="discovery"></div>
+    <footer class="foot"></footer>
+    <output class="toast"></output>
+    <dialog class="sheet" aria-labelledby="panelTitle"></dialog>
+  </main>
+  <script src="/mini/grove.js"></script>
+  <script src="/mini/draw.js"></script>
+  <script src="/mini/tree.js"></script>
+  <script src="/mini/client.js"></script>
+  <script src="/mini/controller.js"></script>
+  <script src="/app.js"></script>
+</html>

@@ -23,12 +23,8 @@ import (
 //go:embed web/* mini/grove.js mini/draw.js mini/tree.js mini/client.js mini/controller.js
 var assets embed.FS
 
-const schema = `
-CREATE TABLE IF NOT EXISTS sessions(digest text primary key, owner text not null, expires timestamptz not null);
-CREATE TABLE IF NOT EXISTS wishes(slot integer primary key check(slot>=0 and slot<10000),owner text not null, body text not null,created timestamptz not null default now(),share text unique);
-ALTER TABLE wishes ADD COLUMN IF NOT EXISTS is_public boolean NOT NULL DEFAULT false;
-CREATE INDEX IF NOT EXISTS wishes_owner ON wishes(owner);
-`
+//go:embed db/schema.sql
+var schema string
 
 type app struct {
 	db         *pgxpool.Pool

@@ -15,9 +15,25 @@ cd /Users/kai/code/k-five
 ./run.sh
 ```
 
-本地使用 Go 1.26 和 PostgreSQL 17，通过 /tmp 套接字连接独立数据库 k_five_local，首次启动会建表。换机器需先创建空库或指定 DATABASE_URL。脚本会重新编译并嵌入 H5 资源。访客模式仅监听本机 127.0.0.1:8787，不要用此脚本部署。
+本地使用 Go 1.26 和 PostgreSQL 17，通过 /tmp 套接字连接独立数据库 k_five_local，首次启动会建表。换机器时请先按下方说明初始化数据库。脚本会重新编译并嵌入 H5 资源。访客模式仅监听本机 127.0.0.1:8787，不要用此脚本部署。
 
 微信开发者工具导入项目根目录，代码根为 mini/。当前 touristappid 是占位值。本机 IDE 自动化启动返回 APPID_ERROR，须先换成有效且有权限的微信小程序 AppID。开发环境仍可用本机访客模式，本机开发配置 project.private.config.json 仅为模拟器关闭域名检查。真机上的 127.0.0.1 指向手机自身。
+
+## 初始化 PostgreSQL
+
+在项目根目录执行以下命令。默认创建 UTF-8 数据库 `k_five_local`，并初始化会话表、心愿表和索引。需要 PostgreSQL 已启动，首次建库需要当前角色有建库权限。
+
+```sh
+psql -X -h /tmp -d postgres -f db/init.sql
+```
+
+[建库脚本](db/init.sql) 支持通过 `-v db_name=k_five` 指定库名。连接其他实例时按实际情况替换主机和用户，并将服务的 `DATABASE_URL` 指向同一个目标库。
+
+已有空库时，可直接执行下方命令。服务启动也会自动执行同一份[表结构脚本](db/schema.sql)。重复执行不会清空已有数据。
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -d "$DATABASE_URL" -f db/schema.sql
+```
 
 ## 记住挂点
 
